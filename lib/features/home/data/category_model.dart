@@ -7,6 +7,7 @@ class Category {
   final List<Question> questions;
   final String description;
   final IconData icon;
+  final int numberOfQuestions;
 
   Category({
     required this.id,
@@ -14,5 +15,6 @@ class Category {
     required this.icon,
     required this.name,
     required this.questions,
+    required this.numberOfQuestions
   });
 }
