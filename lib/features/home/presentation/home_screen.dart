@@ -6,6 +6,7 @@ import 'package:quizer/features/home/data/category_model.dart';
 import 'package:quizer/features/home/presentation/widgets/categoriy_card.dart';
 import 'package:quizer/features/home/presentation/widgets/home_logo.dart';
 import 'package:quizer/features/quiz/presentation/cubit/quiz_cubit.dart';
+import 'package:quizer/features/quiz/presentation/view/quiz_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   List<Category> categories;
@@ -71,8 +72,15 @@ class HomeScreen extends StatelessWidget {
                     category: categories[index],
                     onTap: () {
                       // staring selected quiz
-                      // context.read<QuizCubit>().startQuiz(categories[index]);
-                      
+                      context.read<QuizCubit>().startQuiz(categories[index]);
+
+                      // Navigate to QuizScreen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => QuizScreen(),
+                        ),
+                      );
                     },
                   );
                 },

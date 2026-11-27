@@ -1,7 +1,7 @@
 import 'package:quizer/features/home/data/category_model.dart';
 import 'package:quizer/features/quiz/data/quiz_result_model.dart';
 
-enum QuizStatus { initial, inprogress, completed }
+enum QuizStatus { initial, inProgress, completed }
 
 class QuizState {
   final Category? category;

@@ -1,46 +1,51 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:quizer/features/home/data/categories.dart';
 import 'package:quizer/features/home/data/category_model.dart';
-import 'package:quizer/features/quiz/data/question_model.dart';
 import 'package:quizer/features/quiz/data/quiz_result_model.dart';
-import 'package:quizer/features/quiz/presentation/cubit/quiz_state.dart';
+import 'quiz_state.dart';
 
 class QuizCubit extends Cubit<QuizState> {
   QuizCubit() : super(const QuizState());
 
   Timer? _timer;
 
-  // timer will start with 60 seconds
   static const int questionDuration = 60;
 
-  // starting quiz
-  // cancel the timer then starging it again, and emit ...
+  // START QUIZ
+
+
   void startQuiz(Category category) {
-    _timer!.cancel();
+    _timer?.cancel();
 
     emit(
       QuizState(
         category: category,
+        status: QuizStatus.inProgress,
         remainingSeconds: questionDuration,
-        lastResult: state.lastResult, //could be null
+        lastResult: state.lastResult,
       ),
     );
+
     _startTimer();
   }
 
-  // selecting an answer
+  // SELECT ANSWER
+
+
   void selectAnswer(int selectedIndex) {
-    if (state.status != QuizStatus.inprogress || state.isAnswered) {
+    if (state.status != QuizStatus.inProgress ||
+        state.isAnswered) {
       return;
     }
-    _timer?.cancel(); // caneling the last timer
 
-    // getting the question from its index
-    final question = state.category!.questions[state.currentQuestionIndex];
+    _timer?.cancel();
 
-    final isCorrect = selectedIndex == question.correctAnswerIndex;
+    final question =
+        state.category!.questions[state.currentQuestionIndex];
+
+    final isCorrect =
+        selectedIndex == question.correctAnswerIndex;
 
     emit(
       QuizState(
@@ -50,76 +55,58 @@ class QuizCubit extends Cubit<QuizState> {
         remainingSeconds: state.remainingSeconds,
         selectedAnswerIndex: selectedIndex,
         isAnswered: true,
-        correctAnswers: state.correctAnswers + (isCorrect ? 1 : 0),
-        incorrectAnswers: state.incorrectAnswers + (isCorrect ? 0 : 1),
+        correctAnswers:
+            state.correctAnswers + (isCorrect ? 1 : 0),
+        incorrectAnswers:
+            state.incorrectAnswers + (isCorrect ? 0 : 1),
         lastResult: state.lastResult,
       ),
     );
-
-    // next question
-    void nextQuesion() {
-      // do not go to next question until answering
-      if (!state.isAnswered) return;
-
-      final totalQuestions = state.category!.questions.length;
-
-      // if it is the last question it will finish the quiz
-      if (state.currentQuestionIndex == totalQuestions - 1) {
-        finishQuiz();
-        return;
-      }
-
-      emit(
-        QuizState(
-          category: state.category,
-          status: QuizStatus.inprogress,
-          currentQuestionIndex: state.currentQuestionIndex + 1,
-          remainingSeconds: questionDuration,
-          correctAnswers: state.correctAnswers,
-          incorrectAnswers: state.incorrectAnswers,
-          lastResult: state.lastResult,
-        ),
-      );
-      _startTimer();
-    }
   }
 
-  // starting timer
+  // TIMER
+
   void _startTimer() {
-    // cancel old timer
     _timer?.cancel();
 
-    // runs a 1-second periodic countdown
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (state.status != QuizStatus.inprogress || state.isAnswered) {
-        timer.cancel();
-        return;
-      }
-      if (state.remainingSeconds <= 1) {
-        timer.cancel();
-        _timeUp();
-        return;
-      }
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (state.status != QuizStatus.inProgress ||
+            state.isAnswered) {
+          timer.cancel();
+          return;
+        }
 
-      emit(
-        QuizState(
-          category: state.category,
-          status: state.status,
-          currentQuestionIndex: state.currentQuestionIndex,
-          remainingSeconds:
-              state.remainingSeconds -
-              1, // emits every one second and decrement
-          correctAnswers: state.correctAnswers,
-          incorrectAnswers: state.incorrectAnswers,
-          lastResult: state.lastResult,
-        ),
-      );
-    });
+        if (state.remainingSeconds <= 1) {
+          timer.cancel();
+          _timeUp();
+          return;
+        }
+
+        emit(
+          QuizState(
+            category: state.category,
+            status: state.status,
+            currentQuestionIndex: state.currentQuestionIndex,
+            remainingSeconds: state.remainingSeconds - 1,
+            correctAnswers: state.correctAnswers,
+            incorrectAnswers: state.incorrectAnswers,
+            lastResult: state.lastResult,
+          ),
+        );
+      },
+    );
   }
 
-  // timeup
+  // TIME IS UP
+
+
   void _timeUp() {
-    if (state.isAnswered) return;
+    if (state.status != QuizStatus.inProgress ||
+        state.isAnswered) {
+      return;
+    }
 
     emit(
       QuizState(
@@ -134,9 +121,60 @@ class QuizCubit extends Cubit<QuizState> {
         lastResult: state.lastResult,
       ),
     );
+
+    // Give the user a moment to see that time is up.
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (isClosed) return;
+
+      // Make sure the user hasn't left or changed questions.
+      if (state.status == QuizStatus.inProgress &&
+          state.isTimeUp) {
+        _moveToNextQuestion();
+      }
+    });
   }
 
+  // NEXT QUESTION
+  void nextQuestion() {
+    if (state.status != QuizStatus.inProgress ||
+        !state.isAnswered) {
+      return;
+    }
+
+    _moveToNextQuestion();
+  }
+
+  void _moveToNextQuestion() {
+    _timer?.cancel();
+
+    final totalQuestions = state.category!.questions.length;
+
+    // Is this the last question?
+    if (state.currentQuestionIndex == totalQuestions - 1) {
+      finishQuiz();
+      return;
+    }
+
+    emit(
+      QuizState(
+        category: state.category,
+        status: QuizStatus.inProgress,
+        currentQuestionIndex: state.currentQuestionIndex + 1,
+        remainingSeconds: questionDuration,
+        correctAnswers: state.correctAnswers,
+        incorrectAnswers: state.incorrectAnswers,
+        lastResult: state.lastResult,
+      ),
+    );
+
+    _startTimer();
+  }
+
+  // FINISH QUIZ
+
   void finishQuiz() {
+    if (state.status != QuizStatus.inProgress) return;
+
     _timer?.cancel();
 
     final result = QuizResult(
@@ -157,6 +195,21 @@ class QuizCubit extends Cubit<QuizState> {
       ),
     );
   }
+
+
+  // CANCEL QUIZ
+  void cancelQuiz() {
+    _timer?.cancel();
+
+    emit(
+      QuizState(
+        lastResult: state.lastResult,
+      ),
+    );
+  }
+
+ 
+  // DISPOSE
 
   @override
   Future<void> close() {
