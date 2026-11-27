@@ -6,7 +6,8 @@ import 'package:quizer/features/home/data/category_model.dart';
 class CategoryCard extends StatelessWidget {
   // takes one category as a parameter
   final Category category;
-  CategoryCard({required this.category , super.key});
+  final VoidCallback onTap;
+  CategoryCard({required this.category , required this.onTap ,super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +16,7 @@ class CategoryCard extends StatelessWidget {
     final textTheme = theme.textTheme;
 
     return GestureDetector(
+      onTap: onTap,
       child: Container(
       
         width: 169.w,
@@ -63,10 +65,7 @@ class CategoryCard extends StatelessWidget {
           ),
         ),
       ),
-      ///TODO : NAVIGATE TO Questions screen
-      onTap: () {
-        
-      },
+      
     );
   }
 }
