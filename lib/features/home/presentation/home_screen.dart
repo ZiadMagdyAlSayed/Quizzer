@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quizer/core/theme/app_colors.dart';
 import 'package:quizer/features/home/data/category_model.dart';
 import 'package:quizer/features/home/presentation/widgets/categoriy_card.dart';
 import 'package:quizer/features/home/presentation/widgets/home_logo.dart';
+import 'package:quizer/features/quiz/presentation/cubit/quiz_cubit.dart';
 
 class HomeScreen extends StatelessWidget {
   List<Category> categories;
@@ -62,10 +64,17 @@ class HomeScreen extends StatelessWidget {
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 7.w,
-                  mainAxisSpacing: 15.h
+                  mainAxisSpacing: 15.h,
                 ),
                 itemBuilder: (context, index) {
-                  return CategoryCard(category: categories[index]);
+                  return CategoryCard(
+                    category: categories[index],
+                    onTap: () {
+                      // staring selected quiz
+                      // context.read<QuizCubit>().startQuiz(categories[index]);
+                      
+                    },
+                  );
                 },
               ),
             ),
