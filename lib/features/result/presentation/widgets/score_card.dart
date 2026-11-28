@@ -19,8 +19,8 @@ class ScoreCard extends StatelessWidget {
         final result = state.lastResult;
 
         if (result == null) {
-          return const Center(
-            child: Text('No quiz result available'),
+          return  Center(
+            child: Text('No quiz result available' , style: TextStyle(color: Colors.grey , fontSize: 24.sp),),
           );
         }
 
@@ -48,7 +48,12 @@ class ScoreCard extends StatelessWidget {
                 ),
 
                 SizedBox(height: 16),
-
+                const Divider(
+                  thickness: .5,
+                  indent: 0,
+                  color: Colors.grey,
+                  height: 25, // total vertical space including top/bottom margins
+                ),
                 // row with correct , incorrect , total columns
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -61,6 +66,7 @@ class ScoreCard extends StatelessWidget {
                             color: Color(0xFF14532D),
                           ),
                         ),
+
                         Text(
                           'Correct',
                           style: textTheme.headlineMedium!.copyWith(
@@ -69,7 +75,7 @@ class ScoreCard extends StatelessWidget {
                         ),
                       ],
                     ),
-
+                  
                     Column(
                       children: [
                         Text(

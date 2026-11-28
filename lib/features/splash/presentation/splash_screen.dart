@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quizer/core/theme/app_colors.dart';
 import 'package:quizer/features/home/data/categories.dart';
 import 'package:quizer/features/home/presentation/home_screen.dart';
+import 'package:quizer/features/home/presentation/main_screen.dart';
 import 'package:quizer/features/splash/presentation/widgets/quizzer_logo.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -82,7 +83,7 @@ late AnimationController _controller;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) =>  HomeScreen(categories: categories,),
+          builder: (context) =>  MainScreen(),
         ),
       );
     });

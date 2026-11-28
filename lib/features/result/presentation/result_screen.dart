@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quizer/core/widgets/main_button.dart';
 import 'package:quizer/features/home/data/categories.dart';
 import 'package:quizer/features/home/presentation/home_screen.dart';
+import 'package:quizer/features/home/presentation/main_screen.dart';
 import 'package:quizer/features/result/presentation/widgets/score_card.dart';
 
 class ResultScreen extends StatelessWidget {
@@ -39,7 +40,7 @@ class ResultScreen extends StatelessWidget {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (context) => HomeScreen(categories: categories),
+              builder: (context) => MainScreen(),
             ),
           );
         },

@@ -11,7 +11,7 @@ class QuizCubit extends Cubit<QuizState> {
 
   Timer? _timer;
 
-  static const int questionDuration = 60;
+  static const int questionDuration = 30;
 
   // START QUIZ
 
