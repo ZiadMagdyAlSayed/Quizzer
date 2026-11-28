@@ -8,18 +8,19 @@ import 'package:quizer/features/quiz/data/question_model.dart';
 import 'package:quizer/features/quiz/presentation/cubit/quiz_cubit.dart';
 import 'package:quizer/features/quiz/presentation/cubit/quiz_state.dart';
 import 'package:quizer/features/quiz/presentation/widgets/question_option.dart';
+import 'package:quizer/features/result/presentation/result_screen.dart';
 
 class QuizScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<QuizCubit, QuizState>(
       listener: (context, state) {
-        // if (state.status == QuizStatus.completed) {
-        //   Navigator.pushReplacement(
-        //     context,
-        //     MaterialPageRoute(builder: (_) => ResultScreen()),
-        //   );
-        // }
+        if (state.status == QuizStatus.completed) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => ResultScreen()),
+          );
+        }
       },
       builder: (context, state) {
         if (state.category == null) {

@@ -49,32 +49,30 @@ class QuestionOption extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(24.r),
               ),
-              child: Padding(
-                padding: EdgeInsets.all(12.sp),
-                child: Row(
-                  children: [
-                    // Letter
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEEF2F8),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      alignment: Alignment.center,
-                      width: 36.w,
-                      height: 36.h,
-                      child: Text(
-                        _toLetter(questionIndex),
-                        style: textTheme.headlineMedium!.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+              child: Row(
+                children: [
+                  SizedBox(width: 10.w,),
+                  // Letter
+                  Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF2F8),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    alignment: Alignment.center,
+                    width: 36.w,
+                    height: 36.h,
+                    child: Text(
+                      _toLetter(questionIndex),
+                      style: textTheme.headlineMedium!.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(width: 12.w),
-
-                    // Answer
-                    Text(answer, style: textTheme.headlineMedium),
-                  ],
-                ),
+                  ),
+                  SizedBox(width: 12.w),
+              
+                  // Answer
+                  Text(answer, style: textTheme.headlineMedium ),
+                ],
               ),
             ),
           ),
