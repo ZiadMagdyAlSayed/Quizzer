@@ -6,6 +6,7 @@ import 'package:quizer/core/widgets/progress_slider.dart';
 import 'package:quizer/features/quiz/data/question_model.dart';
 import 'package:quizer/features/quiz/presentation/cubit/quiz_cubit.dart';
 import 'package:quizer/features/quiz/presentation/cubit/quiz_state.dart';
+import 'package:quizer/features/quiz/presentation/widgets/question_option.dart';
 
 class QuizScreen extends StatelessWidget {
   @override
@@ -33,67 +34,94 @@ class QuizScreen extends StatelessWidget {
         final colorScheme = Theme.of(context).colorScheme;
         final textTheme = Theme.of(context).textTheme;
         
-        return Scaffold(
-
-          appBar: AppBar(
-            // title of category
-            title: Text(state.category!.name , style: textTheme.headlineLarge,),
-            centerTitle: true,
-            actions: [
-            // timer
-              Container(
-               decoration: BoxDecoration(
-                color: Color(0xFFEEF0FF),
-              borderRadius: BorderRadius.circular(5.r)
-               ),
-              child: Row(
-                children: [
-                  Icon(Icons.timer , color: AppColors.primary,),
-                  Text('${state.remainingSeconds} sec' , style: TextStyle(color: AppColors.primary),)
-                ],
-              )
+        // cancels the quiz if user returns to home
+        return  PopScope(
+          canPop: true,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) {
+              context.read<QuizCubit>().cancelQuiz();
+            }
+          },
+          child: Scaffold(
+          
+            appBar: AppBar(
+              // title of category
+              title: Text(state.category!.name , style: textTheme.headlineLarge,),
+              centerTitle: true,
+              actions: [
+              // timer
+                Container(
+                 decoration: BoxDecoration(
+                  color: Color(0xFFEEF0FF),
+                borderRadius: BorderRadius.circular(5.r)
+                 ),
+                child: Row(
+                  children: [
+                    Icon(Icons.timer , color: AppColors.primary,),
+                    Text('${state.remainingSeconds} sec' , style: TextStyle(color: AppColors.primary),)
+                  ],
+                )
+              ),
+              SizedBox(width: 20.w,)
+              ] 
             ),
-            SizedBox(width: 20.w,)
-            ] 
-          ),
-          body: Padding(
-            padding: EdgeInsetsGeometry.all(20.sp),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-              // row of progress and percentage
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            body: Padding(
+              padding: EdgeInsetsGeometry.all(20.sp),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                // row of progress and percentage
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                    'Question ${state.currentQuestionIndex + 1}'
+                    ' of ${state.category!.questions.length}',
+                    style: textTheme.headlineMedium!.copyWith(color: Color(0xFF52627A) , fontWeight: FontWeight.w600),
+                  ),
                   Text(
-                  'Question ${state.currentQuestionIndex + 1}'
-                  ' of ${state.category!.questions.length}',
-                  style: textTheme.headlineMedium!.copyWith(color: Color(0xFF52627A) , fontWeight: FontWeight.w600),
-                ),
+                    '${(state.currentQuestionIndex+1)/state.category!.questions.length * 100}%',
+                    style: textTheme.headlineSmall!.copyWith(color: Color(0xFF52627A)),
+                  ),
+                  ],
+                ), 
+                SizedBox(height: 10.h,),
+                // progress slider
+                ProgressSlider(currentQuestion: state.currentQuestionIndex+1 , totalQuestions: state.category!.questions.length,),
+          
+                SizedBox(height: 24.h,),
+                
+                // question number
                 Text(
-                  '${(state.currentQuestionIndex+1)/state.category!.questions.length * 100}%',
-                  style: textTheme.headlineSmall!.copyWith(color: Color(0xFF52627A)),
-                ),
-                ],
-              ), 
-              SizedBox(height: 10.h,),
-              // progress slider
-              ProgressSlider(currentQuestion: state.currentQuestionIndex+1 , totalQuestions: state.category!.questions.length,),
-
-              SizedBox(height: 24.h,),
+                    'Question ${state.currentQuestionIndex + 1}'
+                  ,
+                    style: textTheme.headlineSmall!.copyWith(color: Color(0xFF52627A) , fontWeight: FontWeight.w400),
+                  ),
+                SizedBox(height: 24,),
               
-              // question number
-              Text(
-                  'Question ${state.currentQuestionIndex + 1}'
-                ,
-                  style: textTheme.headlineSmall!.copyWith(color: Color(0xFF52627A) , fontWeight: FontWeight.w400),
-                ),
-              SizedBox(height: 24,),
-             // the quesion
-             Text('${question}' , style: textTheme.displaySmall) ,
-
-             // the 4 options  
-            ],
+               // the quesion
+               Text('${question.question}' , style: textTheme.displaySmall) ,
+                
+               SizedBox(height: 24.h,),
+               // the 4 options  
+               ...List.generate(
+              question.options.length,
+              (index) {
+                return QuestionOption(
+                  questionIndex: index,
+                  answer: question.options[index],
+                  isSelected: state.selectedAnswerIndex == index,
+                  // Connect the option to the Cubit
+                  onTap: state.isAnswered
+                    ? null
+                    : () {
+                        cubit.selectAnswer(index);
+                    },
+                );
+              },
+            )
+              ],
+              ),
             ),
           ),
         );

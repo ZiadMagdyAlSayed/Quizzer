@@ -7,12 +7,15 @@ class QuestionOption extends StatelessWidget {
   final int questionIndex;
   final bool isSelected;
   final String answer;
+  // for being selected
+  final VoidCallback? onTap;
 
   QuestionOption({
     required this.answer,
     required this.isSelected,
     required this.questionIndex,
     super.key,
+    this.onTap
   });
   String _toLetter(int index) {
     if (index == 0) return 'A';
@@ -27,38 +30,57 @@ class QuestionOption extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border.all(
-          color: isSelected ? AppColors.primary : AppColors.border,
-          width: isSelected ? 2.w : .2.w,
-        ),
-        borderRadius: BorderRadius.circular(24.r),
-      ),
-      child: Padding(
-        padding: EdgeInsetsGeometry.all(12.sp),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            // letter
-            Container(
-              alignment: Alignment.center,
-              width: 36.w,
-              height: 36.h,
-              child: Text(
-                _toLetter(questionIndex),
-                style: textTheme.headlineMedium!.copyWith(
-                  fontWeight: FontWeight.bold,
+    return Column(
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(24.r),
+            child: Container(
+              height: 62.h,
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.border,
+                  width: isSelected ? 2.w : .2.w,
+                ),
+                borderRadius: BorderRadius.circular(24.r),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(12.sp),
+                child: Row(
+                  children: [
+                    // Letter
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEEF2F8),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      alignment: Alignment.center,
+                      width: 36.w,
+                      height: 36.h,
+                      child: Text(
+                        _toLetter(questionIndex),
+                        style: textTheme.headlineMedium!.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+
+                    // Answer
+                    Text(answer, style: textTheme.headlineMedium),
+                  ],
                 ),
               ),
             ),
-            SizedBox(width: 12.w),
-            // answer
-            Text(_toLetter(questionIndex), style: textTheme.headlineMedium),
-          ],
+          ),
         ),
-      ),
+        SizedBox(height: 12.h),
+      ],
     );
   }
 }
